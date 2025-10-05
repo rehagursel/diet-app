@@ -14,28 +14,48 @@ model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
   password  String
+  firstName String
+  lastName  String
+  language  String   @default("en")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  profile UserProfile?
+  profile               UserProfile?
+
+  @@index([firstName, lastName])
 }
 
 model UserProfile {
-  id              Int       @id @default(autoincrement())
-  userId          Int       @unique
-  firstName       String
-  lastName        String
-  birthDate       DateTime
-  gender          Gender
-  height          Float
-  weight          Float
-  activityLevel   String
-  unitSystem      UnitSystem @default(METRIC)
+  id            Int           @id @default(autoincrement())
+  userId        Int           @unique
+  birthDate     DateTime
+  gender        Gender
+  height        Float
+  weight        Float
+  unitSystem    UnitSystem    @default(METRIC)
+  activityLevel ActivityLevel
+  mainGoal      MainGoal
+  dietType      DietType?
 
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  allergies           Allergy[]
+  dietaryRestrictions DietaryRestriction[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id])
+}
+
+model Allergy {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users UserProfile[]
+}
+
+model DietaryRestriction {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  users UserProfile[]
 }
 
 enum Gender {
@@ -47,4 +67,35 @@ enum Gender {
 enum UnitSystem {
   METRIC
   IMPERIAL
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHTLY_ACTIVE
+  MODERATELY_ACTIVE
+  VERY_ACTIVE
+  EXTREMELY_ACTIVE
+}
+
+enum MainGoal {
+  LOSE_WEIGHT
+  GAIN_MUSCLE
+  EAT_HEALTHY
+}
+
+enum DietType {
+  MEDITERRANEAN        // Akdeniz
+  VEGAN                // Vegan
+  VEGETARIAN           // Vejetaryen
+  PESCATARIAN          // Balık + Vejetaryen
+  FLEXITARIAN          // Esnek bitkisel
+  KETO                 // Ketojenik
+  PALEO                // Taş Devri
+  LOW_CARB             // Düşük Karbonhidrat
+  LOW_FAT              // Düşük Yağ
+  HIGH_PROTEIN         // Yüksek Protein
+  WHOLE30              // 30 Günlük Paleo tarzı
+  INTERMITTENT_FASTING // Aralıklı Oruç
+  DAIRY_FREE           // Süt Ürünleri İçermeyen
+  GLUTEN_FREE          // Glutensiz
 }
