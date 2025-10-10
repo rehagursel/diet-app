@@ -3,9 +3,18 @@ import { AppModule } from "./app.module";
 import { ValidationPipe } from "@nestjs/common";
 import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
+import { CustomLogger } from "./common/logger/logger.service";
+import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
+  
+  const logger = app.get(CustomLogger);
+  app.useLogger(logger);
+  
+  app.useGlobalInterceptors(new LoggingInterceptor(logger));
   
   // Enable CORS for mobile app
   app.enableCors({
@@ -42,7 +51,7 @@ async function bootstrap() {
   SwaggerModule.setup("api/docs", app, document);
   
   await app.listen(3000);
-  console.log(`Application is running on: http://localhost:3000/api`);
-  console.log(`API Documentation: http://localhost:3000/api/docs`);
+  logger.log("🚀 Application is running on: http://localhost:3000/api", "Bootstrap");
+  logger.log("📚 API Documentation: http://localhost:3000/api/docs", "Bootstrap");
 }
 bootstrap();
