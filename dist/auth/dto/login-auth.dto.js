@@ -9,21 +9,25 @@ var __metadata = (this && this.__metadata) || function (k, v) {
     if (typeof Reflect === "object" && typeof Reflect.metadata === "function") return Reflect.metadata(k, v);
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.SignInAuthDto = void 0;
+exports.LoginAuthDto = void 0;
+const openapi = require("@nestjs/swagger");
 const class_validator_1 = require("class-validator");
-class SignInAuthDto {
+class LoginAuthDto {
     email;
     password;
+    static _OPENAPI_METADATA_FACTORY() {
+        return { email: { required: true, type: () => String, description: "User's email address", format: "email" }, password: { required: true, type: () => String, description: "User's password" } };
+    }
 }
-exports.SignInAuthDto = SignInAuthDto;
+exports.LoginAuthDto = LoginAuthDto;
 __decorate([
     (0, class_validator_1.IsEmail)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
-], SignInAuthDto.prototype, "email", void 0);
+], LoginAuthDto.prototype, "email", void 0);
 __decorate([
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)(),
     __metadata("design:type", String)
-], SignInAuthDto.prototype, "password", void 0);
-//# sourceMappingURL=signin-auth.dto.js.map
+], LoginAuthDto.prototype, "password", void 0);
+//# sourceMappingURL=login-auth.dto.js.map

@@ -55,16 +55,37 @@ let AuthService = class AuthService {
         this.usersService = usersService;
         this.jwtService = jwtService;
     }
-    async signUp(userCreateInput) {
-        const hashedPassword = await bcrypt.hash(userCreateInput.password, 10);
+    async register(registerDto) {
+        const { email, password, confirmPassword, name, surname, agreedToTerms } = registerDto;
+        if (password !== confirmPassword) {
+            throw new common_1.BadRequestException("Passwords do not match");
+        }
+        if (!agreedToTerms) {
+            throw new common_1.BadRequestException("You must agree to the Terms of Service and Privacy Policy");
+        }
+        const hashedPassword = await bcrypt.hash(password, 10);
         try {
             const user = await this.usersService.createUser({
-                ...userCreateInput,
+                email,
                 password: hashedPassword,
+                name,
+                surname,
             });
             const payload = { email: user.email, sub: user.id };
+            const token = this.jwtService.sign(payload);
+            const refreshToken = this.jwtService.sign(payload, { expiresIn: "7d" });
             return {
-                accessToken: this.jwtService.sign(payload),
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    surname: user.surname,
+                    email: user.email,
+                    profileImage: user.profileImage,
+                    createdAt: user.createdAt,
+                    updatedAt: user.updatedAt,
+                },
+                token,
+                refreshToken,
             };
         }
         catch (error) {
@@ -73,21 +94,33 @@ let AuthService = class AuthService {
                     throw new common_1.ConflictException("Email already in use");
                 }
             }
-            throw new common_1.InternalServerErrorException();
+            throw new common_1.InternalServerErrorException("Failed to create account");
         }
     }
-    async signIn(email, pass) {
+    async login(email, password) {
         const user = await this.usersService.findOne({ email });
         if (!user) {
             throw new common_1.UnauthorizedException("Invalid credentials");
         }
-        const isPasswordMatching = await bcrypt.compare(pass, user.password);
+        const isPasswordMatching = await bcrypt.compare(password, user.password);
         if (!isPasswordMatching) {
             throw new common_1.UnauthorizedException("Invalid credentials");
         }
         const payload = { email: user.email, sub: user.id };
+        const token = this.jwtService.sign(payload);
+        const refreshToken = this.jwtService.sign(payload, { expiresIn: "7d" });
         return {
-            accessToken: this.jwtService.sign(payload),
+            user: {
+                id: user.id,
+                name: user.name,
+                surname: user.surname,
+                email: user.email,
+                profileImage: user.profileImage,
+                createdAt: user.createdAt,
+                updatedAt: user.updatedAt,
+            },
+            token,
+            refreshToken,
         };
     }
 };

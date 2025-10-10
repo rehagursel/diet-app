@@ -18,8 +18,9 @@ CREATE TABLE "public"."User" (
     "id" SERIAL NOT NULL,
     "email" TEXT NOT NULL,
     "password" TEXT NOT NULL,
-    "firstName" TEXT NOT NULL,
-    "lastName" TEXT NOT NULL,
+    "name" TEXT NOT NULL,
+    "surname" TEXT NOT NULL,
+    "profileImage" TEXT,
     "language" TEXT NOT NULL DEFAULT 'en',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
@@ -81,7 +82,7 @@ CREATE TABLE "public"."_DietaryRestrictionToUserProfile" (
 CREATE UNIQUE INDEX "User_email_key" ON "public"."User"("email");
 
 -- CreateIndex
-CREATE INDEX "User_firstName_lastName_idx" ON "public"."User"("firstName", "lastName");
+CREATE INDEX "User_name_surname_idx" ON "public"."User"("name", "surname");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "UserProfile_userId_key" ON "public"."UserProfile"("userId");

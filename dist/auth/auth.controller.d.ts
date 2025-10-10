@@ -1,13 +1,17 @@
 import { AuthService } from "./auth.service";
-import { SignUpAuthDto } from "./dto/signup-auth.dto";
-import { SignInAuthDto } from "./dto/signin-auth.dto";
+import { RegisterAuthDto } from "./dto/register-auth.dto";
+import { LoginAuthDto } from "./dto/login-auth.dto";
 export declare class AuthController {
     private authService;
     constructor(authService: AuthService);
-    signUp(signUpDto: SignUpAuthDto): Promise<{
-        accessToken: string;
+    register(registerDto: RegisterAuthDto): Promise<{
+        success: boolean;
+        data: import("./auth.service").AuthResponse;
+        message: string;
     }>;
-    signIn(signInDto: SignInAuthDto): Promise<{
-        accessToken: string;
+    login(loginDto: LoginAuthDto): Promise<{
+        success: boolean;
+        data: import("./auth.service").AuthResponse;
+        message: string;
     }>;
 }

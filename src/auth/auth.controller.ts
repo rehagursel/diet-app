@@ -1,22 +1,34 @@
-import { Body, Controller, HttpCode, HttpStatus, Post } from "@nestjs/common";
+import { Body, Controller, Post } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
 import { AuthService } from "./auth.service";
-import { SignUpAuthDto } from "./dto/signup-auth.dto";
-import { SignInAuthDto } from "./dto/signin-auth.dto";
+import { RegisterAuthDto } from "./dto/register-auth.dto";
+import { LoginAuthDto } from "./dto/login-auth.dto";
+import { ApiRegister, ApiLogin } from "../common/decorators/api-standard-responses.decorator";
 
+@ApiTags("auth")
 @Controller("auth")
 export class AuthController {
   constructor(private authService: AuthService) {}
 
-  @HttpCode(HttpStatus.CREATED)
-  @Post("signup")
-  signUp(@Body() signUpDto: SignUpAuthDto) {
-    const { email, password, firstName, lastName } = signUpDto;
-    return this.authService.signUp({ email, password, firstName, lastName });
+  @Post("register")
+  @ApiRegister()
+  async register(@Body() registerDto: RegisterAuthDto) {
+    const result = await this.authService.register(registerDto);
+    return {
+      success: true,
+      data: result,
+      message: "Account created successfully",
+    };
   }
 
-  @HttpCode(HttpStatus.OK)
-  @Post("signin")
-  signIn(@Body() signInDto: SignInAuthDto) {
-    return this.authService.signIn(signInDto.email, signInDto.password);
+  @Post("login")
+  @ApiLogin()
+  async login(@Body() loginDto: LoginAuthDto) {
+    const result = await this.authService.login(loginDto.email, loginDto.password);
+    return {
+      success: true,
+      data: result,
+      message: "Login successful",
+    };
   }
 }

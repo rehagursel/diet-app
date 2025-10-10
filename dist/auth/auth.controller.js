@@ -13,41 +13,56 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthController = void 0;
+const openapi = require("@nestjs/swagger");
 const common_1 = require("@nestjs/common");
+const swagger_1 = require("@nestjs/swagger");
 const auth_service_1 = require("./auth.service");
-const signup_auth_dto_1 = require("./dto/signup-auth.dto");
-const signin_auth_dto_1 = require("./dto/signin-auth.dto");
+const register_auth_dto_1 = require("./dto/register-auth.dto");
+const login_auth_dto_1 = require("./dto/login-auth.dto");
+const api_standard_responses_decorator_1 = require("../common/decorators/api-standard-responses.decorator");
 let AuthController = class AuthController {
     authService;
     constructor(authService) {
         this.authService = authService;
     }
-    signUp(signUpDto) {
-        const { email, password, firstName, lastName } = signUpDto;
-        return this.authService.signUp({ email, password, firstName, lastName });
+    async register(registerDto) {
+        const result = await this.authService.register(registerDto);
+        return {
+            success: true,
+            data: result,
+            message: "Account created successfully",
+        };
     }
-    signIn(signInDto) {
-        return this.authService.signIn(signInDto.email, signInDto.password);
+    async login(loginDto) {
+        const result = await this.authService.login(loginDto.email, loginDto.password);
+        return {
+            success: true,
+            data: result,
+            message: "Login successful",
+        };
     }
 };
 exports.AuthController = AuthController;
 __decorate([
-    (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
-    (0, common_1.Post)("signup"),
+    (0, common_1.Post)("register"),
+    (0, api_standard_responses_decorator_1.ApiRegister)(),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [signup_auth_dto_1.SignUpAuthDto]),
-    __metadata("design:returntype", void 0)
-], AuthController.prototype, "signUp", null);
+    __metadata("design:paramtypes", [register_auth_dto_1.RegisterAuthDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "register", null);
 __decorate([
-    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
-    (0, common_1.Post)("signin"),
+    (0, common_1.Post)("login"),
+    (0, api_standard_responses_decorator_1.ApiLogin)(),
+    openapi.ApiResponse({ status: 201 }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [signin_auth_dto_1.SignInAuthDto]),
-    __metadata("design:returntype", void 0)
-], AuthController.prototype, "signIn", null);
+    __metadata("design:paramtypes", [login_auth_dto_1.LoginAuthDto]),
+    __metadata("design:returntype", Promise)
+], AuthController.prototype, "login", null);
 exports.AuthController = AuthController = __decorate([
+    (0, swagger_1.ApiTags)("auth"),
     (0, common_1.Controller)("auth"),
     __metadata("design:paramtypes", [auth_service_1.AuthService])
 ], AuthController);
