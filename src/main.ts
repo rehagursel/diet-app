@@ -5,6 +5,7 @@ import { HttpExceptionFilter } from "./common/filters/http-exception.filter";
 import { SwaggerModule, DocumentBuilder } from "@nestjs/swagger";
 import { CustomLogger } from "./common/logger/logger.service";
 import { LoggingInterceptor } from "./common/interceptors/logging.interceptor";
+import * as os from "os";
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -50,8 +51,27 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup("api/docs", app, document);
   
-  await app.listen(3000);
-  logger.log("🚀 Application is running on: http://localhost:3000/api", "Bootstrap");
-  logger.log("📚 API Documentation: http://localhost:3000/api/docs", "Bootstrap");
+  const port = 3000;
+  await app.listen(port, "0.0.0.0");
+  
+  // Get local network IP
+  const networkInterfaces = os.networkInterfaces();
+  let localIp = "localhost";
+  
+  Object.keys(networkInterfaces).forEach((interfaceName) => {
+    const interfaces = networkInterfaces[interfaceName];
+    interfaces?.forEach((iface) => {
+      if (iface.family === "IPv4" && !iface.internal) {
+        localIp = iface.address;
+      }
+    });
+  });
+  
+  logger.log("🚀 Application is running on:", "Bootstrap");
+  logger.log(`   - Local:   http://localhost:${port}/api`, "Bootstrap");
+  logger.log(`   - Network: http://${localIp}:${port}/api`, "Bootstrap");
+  logger.log("📚 API Documentation:", "Bootstrap");
+  logger.log(`   - Local:   http://localhost:${port}/api/docs`, "Bootstrap");
+  logger.log(`   - Network: http://${localIp}:${port}/api/docs`, "Bootstrap");
 }
 bootstrap();
